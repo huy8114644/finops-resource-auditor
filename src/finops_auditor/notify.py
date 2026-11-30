@@ -7,6 +7,9 @@ from urllib.request import Request, urlopen
 
 
 def notify(channel: str, message: str) -> None:
+    if channel not in {"slack", "telegram"}:
+        raise ValueError("Unsupported notification channel")
+
     if channel == "slack":
         url = os.environ.get("FINOPS_SLACK_WEBHOOK", "")
         if not url.startswith("https://hooks.slack.com/services/"):

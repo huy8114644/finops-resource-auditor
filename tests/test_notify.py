@@ -67,6 +67,15 @@ def test_telegram_invalid_token(monkeypatch):
         notify("telegram", "alert")
 
 
+def test_unknown_notification_channel_is_rejected_before_network(monkeypatch):
+    def unexpected_urlopen(*args, **kwargs):
+        pytest.fail("unsupported channel must not make a network request")
+
+    monkeypatch.setattr("finops_auditor.notify.urlopen", unexpected_urlopen)
+    with pytest.raises(ValueError, match="Unsupported notification channel"):
+        notify("slcak", "alert")
+
+
 def test_network_failure_does_not_leak_secrets(monkeypatch):
     def fake_urlopen(req, timeout=10):
         from urllib.error import URLError
