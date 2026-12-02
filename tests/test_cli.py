@@ -34,6 +34,32 @@ def test_cli_fixture_file(tmp_path, capsys):
     assert "FinOps Audit" in capsys.readouterr().out
 
 
+def test_cli_missing_fixture_exits_cleanly(tmp_path, capsys):
+    missing = tmp_path / "does-not-exist.json"
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--fixture", str(missing)])
+    assert excinfo.value.code == 2
+    assert "error:" in capsys.readouterr().err
+
+
+def test_cli_invalid_fixture_json_exits_cleanly(tmp_path, capsys):
+    fixture = tmp_path / "bad.json"
+    fixture.write_text("{not-json")
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--fixture", str(fixture)])
+    assert excinfo.value.code == 2
+    assert "error:" in capsys.readouterr().err
+
+
+def test_cli_invalid_fixture_schema_exits_cleanly(tmp_path, capsys):
+    fixture = tmp_path / "incomplete.json"
+    fixture.write_text(json.dumps({"regions": ["us-east-1"]}))
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--fixture", str(fixture)])
+    assert excinfo.value.code == 2
+    assert "error:" in capsys.readouterr().err
+
+
 def test_cli_requires_mode(capsys):
     with pytest.raises(SystemExit):
         main([])

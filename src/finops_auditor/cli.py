@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
                 protected_tags=tags,
             ).run_all()
         )
-    except ValueError as err:
+    except (OSError, ValueError, KeyError, TypeError) as err:
         p.error(str(err))
     payload = json.dumps(summary.to_dict(), indent=2)
     if args.output:
