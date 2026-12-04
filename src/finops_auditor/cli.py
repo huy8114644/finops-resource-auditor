@@ -58,6 +58,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--protected-tags", default="latest,prod,production,stable")
     args = p.parse_args(argv)
     regions = [r.strip() for r in args.regions.split(",") if r.strip()]
+    if not regions:
+        p.error("--regions must include at least one region")
+    for flag, value in (
+        ("--snapshot-days", args.snapshot_days),
+        ("--volume-days", args.volume_days),
+        ("--image-days", args.image_days),
+        ("--lb-days", args.lb_days),
+    ):
+        if value < 0:
+            p.error(f"{flag} must be non-negative")
     tags = tuple(t.strip() for t in args.protected_tags.split(",") if t.strip())
     try:
         summary = (

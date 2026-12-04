@@ -65,6 +65,24 @@ def test_cli_requires_mode(capsys):
         main([])
 
 
+def test_cli_empty_regions_exits_cleanly(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--demo", "--regions", " , "])
+    assert excinfo.value.code == 2
+    assert "--regions must include at least one region" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "flag",
+    ["--snapshot-days", "--volume-days", "--image-days", "--lb-days"],
+)
+def test_cli_negative_days_exits_cleanly(capsys, flag):
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--demo", flag, "-1"])
+    assert excinfo.value.code == 2
+    assert f"{flag} must be non-negative" in capsys.readouterr().err
+
+
 def test_cli_live_mode_calls_scanner(monkeypatch, capsys):
     mock_summary = AuditSummary(
         scanned_at="2026-01-15T00:00:00Z",
