@@ -16,6 +16,8 @@ EBS_GIB_MONTH = {
 
 
 def ebs_estimate(volume_type: str, size_gib: int) -> float | None:
+    if size_gib < 0:
+        raise ValueError("size_gib must be non-negative")
     rate = EBS_GIB_MONTH.get(volume_type)
     return None if rate is None else round(size_gib * rate, 2)
 
@@ -25,4 +27,6 @@ def lb_estimate(lb_type: str) -> float | None:
 
 
 def ecr_estimate(size_bytes: int) -> float:
+    if size_bytes < 0:
+        raise ValueError("size_bytes must be non-negative")
     return round(size_bytes / 2**30 * 0.10, 4)
