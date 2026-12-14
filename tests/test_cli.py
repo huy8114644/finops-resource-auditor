@@ -26,6 +26,14 @@ def test_cli_demo_mode_json(capsys, tmp_path):
     assert file_json == stdout_json
 
 
+def test_cli_unwritable_output_exits_cleanly(tmp_path, capsys):
+    out_file = tmp_path / "missing-dir" / "out.json"
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--demo", "--output", str(out_file)])
+    assert excinfo.value.code == 2
+    assert "error:" in capsys.readouterr().err
+
+
 def test_cli_fixture_file(tmp_path, capsys):
     fixture = tmp_path / "test.json"
     fixture.write_text(Path("fixtures/demo.json").read_text())

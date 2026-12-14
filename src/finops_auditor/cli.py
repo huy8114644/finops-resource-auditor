@@ -87,7 +87,10 @@ def main(argv: list[str] | None = None) -> int:
         p.error(str(err))
     payload = json.dumps(summary.to_dict(), indent=2)
     if args.output:
-        args.output.write_text(payload + "\n")
+        try:
+            args.output.write_text(payload + "\n")
+        except OSError as err:
+            p.error(str(err))
     print(payload if args.format == "json" else render_text(summary))
     if args.notify:
         notify(
