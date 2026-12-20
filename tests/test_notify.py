@@ -89,3 +89,16 @@ def test_network_failure_does_not_leak_secrets(monkeypatch):
     with pytest.raises(RuntimeError) as excinfo:
         notify("slack", "alert")
     assert "SECRET_KEY" not in str(excinfo.value)
+
+
+def test_os_transport_failure_does_not_leak_secrets(monkeypatch):
+    def fake_urlopen(req, timeout=10):
+        raise OSError("failed request to SECRET_KEY destination")
+
+    monkeypatch.setenv(
+        "FINOPS_SLACK_WEBHOOK", "https://hooks.slack.com/services/T00/B00/SECRET_KEY"
+    )
+    monkeypatch.setattr("finops_auditor.notify.urlopen", fake_urlopen)
+    with pytest.raises(RuntimeError, match="check destination and connectivity") as excinfo:
+        notify("slack", "alert")
+    assert "SECRET_KEY" not in str(excinfo.value)

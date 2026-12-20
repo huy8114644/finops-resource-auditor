@@ -32,7 +32,7 @@ def notify(channel: str, message: str) -> None:
         with urlopen(request, timeout=10) as response:
             if not 200 <= response.status < 300:
                 raise RuntimeError("Notification delivery failed")
-    except (HTTPError, URLError, TimeoutError):
+    except (HTTPError, URLError, TimeoutError, OSError):
         # URLs can contain secrets; do not include the exception or destination.
         raise RuntimeError(
             "Notification delivery failed; check destination and connectivity"
